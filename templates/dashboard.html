@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · PSU Skill Record{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="h2 mb-0">{{ profile.full_name }}</h1><span class="text-muted">{{ profile.get_major_display }} · Class of {{ profile.graduation_year }}</span></div>
+  <a class="btn btn-outline-primary" href="{% url 'records:profile' user.username %}">View public profile</a>
+</div>
+<div class="panel mb-4">
+  <label for="done" class="form-label mb-1">Profile completion: <strong>{{ profile.completion_percent }}%</strong></label>
+  <progress id="done" value="{{ profile.completion_percent }}" max="100">{{ profile.completion_percent }}%</progress>
+  {% if not profile.is_public %}<p class="small text-muted mb-0 mt-2">Your profile is private. Turn on sharing in <a href="{% url 'accounts:profile' %}">Edit profile</a>.</p>{% endif %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat"><div class="n">{{ total }}</div>Achievements</div></div>
+  <div class="col-6 col-md-3"><div class="stat"><div class="n">{{ skills|length }}</div>Skills</div></div>
+  <div class="col-6 col-md-3"><div class="stat"><div class="n">{{ links|length }}</div>Links</div></div>
+  <div class="col-6 col-md-3"><div class="stat small">{% for label, n in category_counts %}{% if n %}{{ label }}: <strong>{{ n }}</strong><br>{% endif %}{% endfor %}{% if not total %}No entries yet{% endif %}</div></div>
+</div>
+
+<section class="panel mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Achievements</h2><a class="btn btn-primary btn-sm" href="{% url 'records:achievement_add' %}">Add achievement</a></div>
+  {% for a in achievements %}
+    <div class="entry">
+      <h3>{{ a.title }}</h3>
+      <div class="meta">{{ a.get_category_display }} · {{ a.issuer_or_organization }} · {{ a.start_date|date:"M Y" }}{% if a.end_date %} – {{ a.end_date|date:"M Y" }}{% endif %}</div>
+      <div class="mt-1"><a href="{% url 'records:achievement_edit' a.pk %}">Edit</a> · <a href="{% url 'records:achievement_delete' a.pk %}">Delete</a></div>
+    </div>
+  {% empty %}<p class="text-muted mb-0">Add a course, project, internship or award to start your record.</p>{% endfor %}
+</section>
+
+<div class="row g-4">
+  <section class="col-md-6"><div class="panel h-100">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Skills</h2><a class="btn btn-primary btn-sm" href="{% url 'records:skill_add' %}">Add skill</a></div>
+    {% for s in skills %}<div class="d-flex justify-content-between border-bottom py-1"><span>{{ s.skill.name }} <small class="text-muted">{{ s.get_proficiency_display }}</small></span>
+      <span><a href="{% url 'records:skill_edit' s.pk %}">Edit</a> · <a href="{% url 'records:skill_delete' s.pk %}">Remove</a></span></div>
+    {% empty %}<p class="text-muted mb-0">Pick skills from the approved list.</p>{% endfor %}
+  </div></section>
+  <section class="col-md-6"><div class="panel h-100">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Links</h2><a class="btn btn-primary btn-sm" href="{% url 'records:link_add' %}">Add link</a></div>
+    {% for l in links %}<div class="d-flex justify-content-between border-bottom py-1"><span>{{ l.get_platform_display }}</span>
+      <span><a href="{% url 'records:link_edit' l.pk %}">Edit</a> · <a href="{% url 'records:link_delete' l.pk %}">Remove</a></span></div>
+    {% empty %}<p class="text-muted mb-0">Link LinkedIn, GitHub, Behance and similar profiles.</p>{% endfor %}
+  </div></section>
+</div>
+{% endblock %}

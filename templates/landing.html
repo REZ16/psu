@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block fullwidth %}
+<section class="hero">
+  <div class="container">
+    <div class="kicker">Port Said University</div>
+    <h1 class="mt-2">PSU Skill Record</h1>
+    <p class="lead mt-3">Build your university journey — one achievement at a time. Your transcript shows grades; your Skill Record shows what you built, learned, won and joined, in a profile you can share or print.</p>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      {% if user.is_authenticated %}<a class="btn btn-gold btn-lg" href="{% url 'records:feed' %}">Go to the feed</a>
+      {% else %}<a class="btn btn-gold btn-lg" href="{% url 'accounts:register' %}">Create your record</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Log in</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="container tiles"><div class="row g-3">
+  <div class="col-md-4"><div class="tile"><div class="num">01</div><h3>Record achievements</h3><p class="mb-0">Courses, internships, projects, workshops, competitions and awards, each with an optional image and approved link.</p></div></div>
+  <div class="col-md-4"><div class="tile"><div class="num">02</div><h3>Showcase skills</h3><p class="mb-0">Choose from the university-approved skill list and state your level.</p></div></div>
+  <div class="col-md-4"><div class="tile"><div class="num">03</div><h3>Share your profile</h3><p class="mb-0">A clean public page you can send to employers or save as a PDF.</p></div></div>
+</div></section>
+
+<section class="container mt-5">
+  <h2 class="section-title h3">Latest achievements</h2>
+  <div class="row g-3">
+    {% for a in recent %}<div class="col-lg-4">{% include "_post.html" %}</div>
+    {% empty %}<p class="text-muted">Achievements shared by students will appear here.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="numbers mt-5 py-4"><div class="container"><div class="row text-center g-3">
+  <div class="col-4"><div class="n">{{ numbers.students }}</div><div class="l">Students</div></div>
+  <div class="col-4"><div class="n">{{ numbers.achievements }}</div><div class="l">Achievements</div></div>
+  <div class="col-4"><div class="n">{{ numbers.skills }}</div><div class="l">Approved skills</div></div>
+</div></div></section>
+
+<section class="container mt-5"><div class="row g-0">
+  <div class="col-md-4"><div class="photo photo-1" role="img" aria-label="Campus photo 1"></div></div>
+  <div class="col-md-4"><div class="photo photo-2" role="img" aria-label="Campus photo 2"></div></div>
+  <div class="col-md-4"><div class="photo photo-3" role="img" aria-label="Campus photo 3"></div></div>
+</div></section>
+
+{% if samples %}
+<section class="container mt-5">
+  <h2 class="section-title h3">Public student profiles</h2>
+  <div class="row g-3">
+  {% for p in samples %}
+    <div class="col-md-4"><a class="panel d-flex gap-3 align-items-center text-decoration-none h-100" href="{% url 'records:profile' p.user.username %}">
+      {% if p.avatar %}<img class="avatar-sm" src="{{ p.avatar.url }}" alt="">{% else %}<span class="avatar-sm avatar-initial" aria-hidden="true">{{ p.full_name|first|upper }}</span>{% endif %}
+      <span><strong>{{ p.full_name }}</strong><br><span class="text-muted small">{{ p.get_major_display }} · Class of {{ p.graduation_year }}</span><br><span class="small">{{ p.n }} achievement{{ p.n|pluralize }}</span></span></a></div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

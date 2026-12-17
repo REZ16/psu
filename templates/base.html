@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PSU Student Skill Record{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="topbar no-print"><div class="container d-flex justify-content-between">
+  <span>Port Said University</span><a href="https://psu.edu.eg/en/home-en/" rel="noopener noreferrer">University website &rarr;</a>
+</div></div>
+<header class="site-header">
+  <nav class="navbar navbar-expand-md"><div class="container">
+    <a class="brand" href="{% url 'records:landing' %}">
+      <img src="{% static 'img/logo.png' %}" alt="Port Said University logo">
+      <span><span class="brand-text">PSU Skill Record</span><span class="brand-sub">Port Said University</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-md-center">
+        {% with current=request.resolver_match.url_name %}
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link {% if current == 'feed' %}active{% endif %}" href="{% url 'records:feed' %}">Feed</a></li>
+          <li class="nav-item"><a class="nav-link {% if current == 'dashboard' %}active{% endif %}" href="{% url 'records:dashboard' %}">My record</a></li>
+          {% if user.studentprofile %}<li class="nav-item"><a class="nav-link" href="{% url 'records:profile' user.username %}">Public profile</a></li>{% endif %}
+          <li class="nav-item"><a class="nav-link {% if current == 'profile' and request.resolver_match.app_name == 'accounts' %}active{% endif %}" href="{% url 'accounts:profile' %}">Edit profile</a></li>
+          <li class="nav-item"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-link nav-link" type="submit">Log out</button></form></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link {% if current == 'login' %}active{% endif %}" href="{% url 'accounts:login' %}">Log in</a></li>
+          <li class="nav-item"><a class="btn btn-primary ms-md-2" href="{% url 'accounts:register' %}">Create account</a></li>
+        {% endif %}
+        {% endwith %}
+      </ul>
+    </div>
+  </div></nav>
+</header>
+<main>
+<div class="container pt-3">
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" role="status">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+  {% endfor %}
+</div>
+{% block fullwidth %}<div class="container py-4">{% block content %}{% endblock %}</div>{% endblock %}
+</main>
+<footer class="site-footer no-print"><div class="container d-flex flex-wrap gap-3 align-items-center justify-content-between">
+  <div class="d-flex gap-3 align-items-center"><img src="{% static 'img/logo.png' %}" alt=""><div><strong>PSU Skill Record</strong><br><span class="small">Build your university journey — one achievement at a time.</span></div></div>
+  <div class="small">&copy; Port Said University. All rights reserved. · <a href="https://psu.edu.eg/en/home-en/" rel="noopener noreferrer">psu.edu.eg</a></div>
+</div></footer>
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

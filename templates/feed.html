@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Feed · PSU Skill Record{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="panel composer mb-4">
+    {% with me=user.studentprofile %}
+    {% if me.avatar %}<img class="avatar-sm" src="{{ me.avatar.url }}" alt="">{% else %}<span class="avatar-sm avatar-initial" aria-hidden="true">{{ me.full_name|first|upper }}</span>{% endif %}
+    {% endwith %}
+    <a class="btn btn-outline-primary flex-grow-1 text-start" href="{% url 'records:achievement_add' %}">Share an achievement, {{ user.studentprofile.full_name|truncatechars:30 }}…</a>
+  </div>
+  {% for a in posts %}{% include "_post.html" %}
+  {% empty %}<div class="panel text-center text-muted">No posts yet. Be the first to share an achievement.</div>{% endfor %}
+  {% if is_paginated %}
+  <nav class="d-flex justify-content-between" aria-label="Feed pages">
+    {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">&larr; Newer</a>{% else %}<span></span>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Older &rarr;</a>{% endif %}
+  </nav>
+  {% endif %}
+</div></div>
+{% endblock %}

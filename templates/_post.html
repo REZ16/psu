@@ -1,0 +1,43 @@
+{# Facebook-style post card. Expects `a` (AchievementRecord). All values auto-escaped. #}
+{% with p=a.student %}
+<article class="post" id="post-{{ a.pk }}">
+  <div class="post-head">
+    {% if p.avatar %}<img class="avatar-sm" src="{{ p.avatar.url }}" alt="">{% else %}<span class="avatar-sm avatar-initial" aria-hidden="true">{{ p.full_name|first|upper }}</span>{% endif %}
+    <div>
+      <a class="who" href="{% url 'records:profile' p.user.username %}">{{ p.full_name }}</a>
+      <div class="sub">{{ p.get_major_display }} · {{ a.created_at|timesince }} ago</div>
+    </div>
+    <span class="badge-cat ms-auto">{{ a.get_category_display }}</span>
+  </div>
+  <div class="post-body">
+    <h3>{{ a.title }}</h3>
+    <div class="text-muted small mb-2">{{ a.issuer_or_organization }} · {{ a.start_date|date:"M Y" }}{% if a.end_date and a.end_date != a.start_date %} – {{ a.end_date|date:"M Y" }}{% endif %}</div>
+    <p class="mb-0">{{ a.description }}</p>
+  </div>
+  {% if a.evidence_image %}<img class="post-img" loading="lazy" src="{{ a.evidence_image.url }}" alt="Evidence for {{ a.title }}">{% endif %}
+  {% if a.reference_url %}<div class="post-foot"><a href="{{ a.reference_url }}" target="_blank" rel="noopener noreferrer nofollow">View reference</a></div>{% endif %}
+  {% if show_comments %}
+  <div class="post-comments">
+    {% for c in a.comments.all %}
+      <div class="comment">
+        {% if c.author.avatar %}<img class="avatar-xs" src="{{ c.author.avatar.url }}" alt="">{% else %}<span class="avatar-xs avatar-initial" aria-hidden="true">{{ c.author.full_name|first|upper }}</span>{% endif %}
+        <div class="bubble">
+          <a class="who" href="{% url 'records:profile' c.author.user.username %}">{{ c.author.full_name }}</a>
+          <span class="when">{{ c.created_at|timesince }} ago</span>
+          <div>{{ c.text }}</div>
+        </div>
+        {% if c.author.user_id == user.id or p.user_id == user.id %}
+        <form method="post" action="{% url 'records:comment_delete' c.pk %}">{% csrf_token %}<input type="hidden" name="page" value="{{ page_param }}"><button class="btn btn-link btn-sm text-danger" type="submit" aria-label="Delete comment">Delete</button></form>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <form class="d-flex gap-2 mt-2" method="post" action="{% url 'records:comment_add' a.pk %}">
+      {% csrf_token %}<input type="hidden" name="page" value="{{ page_param }}">
+      <label class="visually-hidden" for="c-{{ a.pk }}">Write a comment</label>
+      <input id="c-{{ a.pk }}" class="form-control" type="text" name="text" maxlength="300" required placeholder="Write a comment…" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Comment</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+{% endwith %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.full_name }} · PSU Skill Record{% endblock %}
+{% block content %}
+<article class="panel">
+  <header class="d-flex flex-wrap gap-4 align-items-center mb-4">
+    {% if profile.avatar %}<img class="avatar" src="{{ profile.avatar.url }}" alt="Photo of {{ profile.full_name }}">{% endif %}
+    <div class="flex-grow-1">
+      <h1 class="mb-1">{{ profile.full_name }}</h1>
+      <div class="text-muted">{{ profile.get_major_display }}, Port Said University · Class of {{ profile.graduation_year }}</div>
+      {% if profile.bio %}<p class="mt-2 mb-0">{{ profile.bio }}</p>{% endif %}
+      {% if not profile.is_public and is_owner %}<p class="small text-warning-emphasis mb-0 no-print">Only you can see this page: your profile is private.</p>{% endif %}
+    </div>
+    <button type="button" class="btn btn-outline-primary no-print" data-print>Print / Save as PDF</button>
+  </header>
+
+  {% if links %}<section class="mb-4"><h2 class="h5">Verified links</h2>
+    {% for l in links %}<a class="me-3" href="{{ l.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ l.get_platform_display }}</a>{% endfor %}</section>{% endif %}
+
+  {% if skills %}<section class="mb-4"><h2 class="h5">Skills</h2>
+    {% regroup skills by skill.get_category_display as skill_groups %}
+    {% for g in skill_groups %}<div class="mb-1"><span class="text-muted small me-2">{{ g.grouper }}</span>
+      {% for s in g.list %}<span class="skill-chip">{{ s.skill.name }} <small>{{ s.get_proficiency_display }}</small></span>{% endfor %}</div>{% endfor %}</section>{% endif %}
+
+  {% for label, items in groups %}
+    <section class="mb-4"><h2 class="h5">{{ label }}</h2>
+      {% for a in items %}
+        <div class="entry">
+          <h3>{{ a.title }}</h3>
+          <div class="meta">{{ a.issuer_or_organization }} · {{ a.start_date|date:"M Y" }}{% if a.end_date and a.end_date != a.start_date %} – {{ a.end_date|date:"M Y" }}{% endif %}</div>
+          <p class="mb-1 mt-1">{{ a.description }}</p>
+          {% if a.reference_url %}<a href="{{ a.reference_url }}" target="_blank" rel="noopener noreferrer nofollow">Reference</a>{% endif %}
+          {% if a.evidence_image %}<div><img class="evidence" loading="lazy" src="{{ a.evidence_image.url }}" alt="Evidence for {{ a.title }}"></div>{% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  {% empty %}<p class="text-muted">No achievements added yet.</p>{% endfor %}
+</article>
+{% endblock %}

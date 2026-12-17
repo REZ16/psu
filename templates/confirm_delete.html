@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel col-lg-6 mx-auto">
+  <h1 class="h3">Delete this {{ label }}?</h1>
+  <p><strong>{{ object }}</strong> will be removed permanently.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger" type="submit">Delete {{ label }}</button>
+    <a class="btn btn-link" href="{{ back_url }}">Keep it</a>
+  </form>
+</div>
+{% endblock %}

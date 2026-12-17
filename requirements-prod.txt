@@ -1,0 +1,4 @@
+# Production (Linux server with PostgreSQL)
+-r requirements.txt
+psycopg[binary]>=3.2
+gunicorn>=22.0
